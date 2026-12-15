@@ -2,6 +2,16 @@
 
 PF2E Creature Forge is an API-first creature generation engine and embeddable editor for Foundry VTT and Pathfinder Second Edition.
 
+## Version **1.3.0** · Creature artwork
+
+As GM, open **Choose artwork** in the generated creature preview. Expand **World artwork sources and automation**, select Actor packs and save. Choose the underlying PF2e bestiaries, Monster Core or Draconic Codex packs for installed Paizo artwork. The picker reads prepared NPCs and does not bundle or scan premium files. Other Actor packs are supported too.
+
+Automatic matching is enabled by default. An explicit world opt-out is preserved. Use the enlargement link in the preview or on a candidate to inspect both images without changing the selection. When enabled it checks up to 12 ranked NPCs. Name, subtype and category guide suggestions, with size and level as secondary criteria. Manual selection overrides automation until full generation or full reroll. Use **Use default image** to skip artwork for one creature. **Use world default** restores the world setting. Images are applied at actor creation and are not stored in blueprint exports.
+
+See [Artwork setup and release checks](docs/ARTWORK.md) for German instructions, limitations and the performance test.
+
+## Previous versions
+
 Version **1.2.2** (stable focus-tag state hotfix) consolidates the reviewed dev.3 checkbox layout, the skill/attack prerequisite fixes from dev.2, and draggable chat effect controls from dev.1. This release fixes the source-panel scroll reset and adds independent source checkboxes with All/None controls, while preserving legacy source-selection behavior for API users. The 1.2.1 development series adds grouped focus-tag checkboxes (alongside free-form add-on tags) and ensures that selected abilities with skill checks have their needed skill modifiers. The generator now excludes explicitly melee-tagged abilities when the creature lacks a generated melee attack. Focus tags remain weighted preferences, never hard constraints. Source checkboxes, by contrast, are hard filters for library and compendium selection. Spellcasting also requires selected, accessible spell compendiums, including when spellcasting is forced. The standalone editor saves source changes as world defaults; empty selections remain empty rather than silently restoring defaults.
 
 **1.2.2 state fix (from rc.2):** A selected focus tag is now kept in the current editor request when rerolling individual abilities/sections or refreshing loot. Scoped rerolls adopt the current request instead of reinstating the older blueprint snapshot; older public API calls without a request override behave as before.

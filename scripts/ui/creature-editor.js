@@ -1,3 +1,4 @@
+import { ArtworkPicker } from "./artwork.js";
 import { RANKS, SIZES, SKILL_SLUGS } from "../constants.js";
 import { ROLE_IDS } from "../core/role-presets.js";
 import { deepClone } from "../core/clone.js";
@@ -204,6 +205,7 @@ export class EmbeddedCreatureEditor {
     this.onChange = onChange;
     this.onGenerate = onGenerate;
     this.container = null;
+    this.artwork = new ArtworkPicker();
     this.root = null;
     this.scrollElement = null;
     this.boundHandler = null;
@@ -294,6 +296,7 @@ export class EmbeddedCreatureEditor {
   destroy() { this.unmount(); }
 
   async setValue(blueprint) {
+    this.artwork.reset();
     this.session.blueprint = deepClone(blueprint);
     this.session.request = this.api.createRequest(blueprint?.metadata?.requestSnapshot ?? this.session.request);
     this.session.dirty = true;
@@ -457,12 +460,14 @@ export class EmbeddedCreatureEditor {
       if (action === "generate") {
         this.#syncRequestFromForm();
         await this.session.generateAsync();
+        this.artwork.reset();
         this.#render();
         await this.onGenerate?.({ blueprint: this.value, request: this.request });
         await this.#emitChange("generate");
       } else if (action === "reroll-all") {
         this.#syncRequestFromForm();
         await this.session.rerollAsync({ scope: "all", request: this.session.request });
+        this.artwork.reset();
         this.#render();
         await this.onGenerate?.({ blueprint: this.value, request: this.request });
         await this.#emitChange("reroll-all");
@@ -685,7 +690,10 @@ export class EmbeddedCreatureEditor {
           globalThis.ui?.notifications?.error?.(localize("PF2E_CREATURE_FORGE.Notifications.SourceScanFailed", "One or more creature compendiums could not be scanned."));
         }
       } else if (action === "create-actor" && this.capabilities.actorCreation) {
-        const { actor, runtime } = await this.api.createActor(this.session.blueprint, { renderSheet: true });
+        const blueprint = this.session.blueprint;
+        const artwork = globalThis.game?.user?.isGM ? await this.artwork.forCreation(blueprint.identity) : null;
+        if (blueprint !== this.session.blueprint) return;
+        const { actor, runtime } = await this.api.createActor(blueprint, { renderSheet: true, artwork });
         globalThis.ui?.notifications?.info?.(localize("PF2E_CREATURE_FORGE.Notifications.ActorCreated", `Created ${actor?.name ?? "creature"}.`));
         const runtimeDiagnostics = runtime?.creatureForge?.diagnostics ?? [];
         if (runtimeDiagnostics.length) {
@@ -1249,6 +1257,7 @@ export class EmbeddedCreatureEditor {
           <section class="cf-panel cf-preview" data-cf-generated-scroll>
             <div class="cf-preview-header"><div><h3>${escapeHtml(blueprint?.identity?.name || localize("PF2E_CREATURE_FORGE.Untitled", "Creature"))}</h3><p>${escapeHtml(localize(`PF2E_CREATURE_FORGE.Role.${blueprint?.identity?.role}`, blueprint?.identity?.role ?? "custom"))} · ${escapeHtml(localize(`PF2E_CREATURE_FORGE.Size.${blueprint?.identity?.size}`, blueprint?.identity?.size ?? "med"))} · ${escapeHtml(blueprint?.identity?.traits?.join(", ") ?? "")}</p></div><span class="cf-level">${escapeHtml(localize("PF2E_CREATURE_FORGE.Field.Level", "Level"))} ${blueprint?.identity?.level ?? "—"}</span></div>
 
+            ${canCreateActor && globalThis.game?.user?.isGM ? '<div class="cf-art-row" data-cf-art></div>' : ""}
             ${canGenerate ? `<p class="cf-preview-edit-hint"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(localize("PF2E_CREATURE_FORGE.Editor.PreviewEditHint", "Lock sections to keep them; dice reroll only that section; +/− adjusts a value."))}</p>` : ""}
             <div class="cf-heading-row"><h4>${escapeHtml(localize("PF2E_CREATURE_FORGE.Editor.Attributes", "Attributes"))}</h4>${sectionControls("statistics.abilities")}</div>
             <dl class="cf-stat-grid cf-ability-grid">${abilityPreview}</dl>
@@ -1378,6 +1387,7 @@ export class EmbeddedCreatureEditor {
       </section>`;
 
     this.root = this.container.querySelector("[data-cf-editor]");
+    if (canCreateActor && globalThis.game?.user?.isGM && blueprint) this.artwork.mount(this.root?.querySelector("[data-cf-art]"), blueprint.identity);
     this.scrollElement = this.root?.querySelector("[data-cf-editor-scroll]") ?? null;
     if (this.scrollElement) this.scrollElement.scrollTop = previousScrollTop;
     const conceptPanel = this.root?.querySelector("[data-cf-concept-scroll]");

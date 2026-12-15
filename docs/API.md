@@ -1,4 +1,4 @@
-# Public API 1.2.2
+# Public API 1.3.0
 
 > **1.2.0 UI extension:** The embedded editor adds two independent scroll regions, section locks/rerolls and direct numeric adjustments to blueprint fields. Request/Blueprint/Content schemas remain unchanged; the Embedded Creature Editor v14 contract applies. Numeric defense locks now protect AC, HP, Perception, and saves without protecting defensive affinities. Affinity locks independently protect immunities, resistances, weaknesses, and their HP compensation. HP remains stable if its numeric section is locked, and the internal base HP is reconciled to the selected affinity compensation.
 
@@ -737,3 +737,9 @@ The embedded editor offers curated focus-tag checkboxes grouped by tactics, comb
 `generateAbilities()` applies **+20 selection weight** for each selected tag found in an eligible ability's `tags` array (or when the ability's category matches). The weight is additive and does **not** force an ability to be selected; level, category, subtypes, role, enabled libraries, dependencies and power budget still govern eligibility. Changes to the editor focus affect the **next generation or reroll**, not abilities already materialized.
 
 Abilities using a registered skill in `requirements.skills`, `tags`, or `interactions` checks cause the generator to add a moderate-rank creature skill if none was generated. Explicit and locked skill values are not overwritten. Entries tagged `melee` are excluded if the concrete generated attacks contain no melee attack (except already locked/preserved abilities). This explicit-tag check does not attempt to infer requirements from prose descriptions.
+
+## Artwork
+Both compile and createActor accept options.artwork with img and prototypeToken.texture.src.
+Optional texture scaleX/scaleY and an enabled ring with subject.texture and subject.scale are copied.
+Explicit options.img overrides the portrait. The world picker is limited to the GM editor.
+No actor UUID, statistics, flags, dimensions or permissions are imported from the source creature.

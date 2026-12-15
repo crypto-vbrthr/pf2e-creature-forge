@@ -1,3 +1,28 @@
+## 1.3.0 (2026-12-15) - Creature artwork
+
+- Choose actor compendiums per world. Automatically match portraits and tokens or select a pair manually.
+- Inspect both images in a large preview before creating an NPC. Preserve token scale and dynamic ring subject when available.
+- Use artwork supplied by active modules through the corresponding compendium actors. No artwork is bundled.
+- Promoted 1.3.0-rc.1 after user confirmation. Runtime behavior and data schemas are unchanged.
+
+## 1.3.0-rc.1 (2026-12-15) – Artwork release candidate
+
+- Reuse up to 96 resolved image pairs per editor and coalesce concurrent document requests. Refresh on source save.
+- Skip incompatible categories before automatic sorting, retain exact name matches, and reuse search results between pages.
+- Respect manual changes during an outstanding artwork request. Tolerate malformed trait lists.
+- Added regression coverage, reproducible benchmark and German setup instructions. No schema migration.
+
+## 1.3.0-dev.2 · Automatic artwork and larger previews
+
+- Auto-select artwork by default and respect saved world overrides. Avoid cross-category matches from shared traits.
+- Inspect portraits and tokens together from the editor or candidate list.
+
+## 1.3.0-dev.1 · Creature artwork
+
+As GM, open **Choose artwork** in the generated creature preview. Expand **World artwork sources and automation**, select Actor packs and save. Choose the underlying PF2e bestiaries, Monster Core or Draconic Codex packs for installed Paizo artwork. The picker reads prepared NPCs and does not bundle or scan premium files. Other Actor packs are supported too.
+
+Automatic matching is off by default. When enabled it checks up to 12 ranked NPCs. Name, subtype and category guide suggestions, with size and level as secondary criteria. Manual selection overrides automation until full generation or full reroll. Use **Use default image** to skip artwork for one creature. **Use world default** restores the world setting. Images are applied at actor creation and are not stored in blueprint exports.
+
 ## 1.2.2 (2026-10-31) — Stable focus-tag state hotfix
 - Promoted the Foundry-tested `1.2.2-rc.2` to stable without generator, editor, or gameplay behavior changes.
 - Focus-tag checkboxes now reliably select and deselect, reflect their actual state, and retain edits through scoped rerolls and loot refreshes.

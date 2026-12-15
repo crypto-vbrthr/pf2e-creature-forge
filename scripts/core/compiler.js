@@ -1,3 +1,4 @@
+import { artSource } from "./artwork.js";
 import { normalizeBlueprintLocks } from "./blueprint-controls.js";
 import { deepClone } from "./clone.js";
 import { validateBlueprint } from "./validator.js";
@@ -475,10 +476,12 @@ export function compileActorSource(blueprint, options = {}) {
   const senses = compileSenses(blueprint.statistics?.senses ?? []);
   const otherSpeeds = compileOtherSpeeds(blueprint.statistics?.speed ?? {});
 
+  const artwork = artSource(options.artwork);
   const source = {
     name,
     type: "npc",
-    img: options.img ?? "icons/creatures/abilities/dragon-breath-purple.webp",
+    ...artwork,
+    img: options.img ?? artwork.img ?? "icons/creatures/abilities/dragon-breath-purple.webp",
     system: {
       traits: {
         value: [...new Set(blueprint.identity.traits ?? [])],
